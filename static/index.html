@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ImpulsaTech | Empleabilidad y Marca Profesional</title>
+
+  <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#0F766E',
+              dark: '#115E59',
+              light: '#14B8A6',
+              glow: '#2DD4BF',
+            },
+            slatebase: {
+              950: '#060B14',
+              900: '#0B1322',
+              850: '#111C31',
+              800: '#1E293B',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Custom Design System -->
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/app.js" defer></script>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-teal-600 selection:text-white">
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm"></div>
+
+  <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="no-print lg:w-72 lg:min-h-screen bg-slatebase-900/90 backdrop-blur-xl border-b lg:border-b-0 lg:border-r border-slate-800/80 flex flex-col shrink-0 lg:sticky lg:top-0 lg:h-screen">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-slate-800/70 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-500 flex items-center justify-center shadow-lg shadow-teal-900/40 shrink-0 border border-teal-400/20">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-display text-lg font-bold tracking-tight text-white">ImpulsaTech</h1>
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-500/30">SENATI</span>
+            </div>
+            <p class="text-xs text-slate-400">Marca Profesional · TECNO SUR S.A.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Candidate Mini Profile Card -->
+      <div class="mx-4 mt-4 p-4 rounded-xl surface-inset">
+        <div class="flex items-center gap-3">
+          <div id="sidebar-candidate-initials" class="w-10 h-10 rounded-full bg-teal-600/20 text-teal-300 font-display font-bold text-sm flex items-center justify-center border border-teal-500/35 shrink-0">
+            JV
+          </div>
+          <div class="min-w-0">
+            <p id="sidebar-candidate-name" class="text-sm font-semibold text-white truncate">Jared Peter Valerio Lopez</p>
+            <p class="text-xs text-teal-400 truncate">Ing. de Software con IA</p>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+          <span>Meta: <strong class="text-slate-200 font-medium">TECNO SUR S.A.</strong></span>
+          <span id="db-status-pill" class="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Local
+          </span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav aria-label="Módulos de Empleabilidad" class="p-3 lg:p-4 flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-y-auto flex-1">
+        <button type="button" data-tab="autodiagnostico" onclick="switchTab('autodiagnostico')" class="nav-btn">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+            </svg>
+            <span>Autodiagnóstico &amp; FODA</span>
+          </span>
+          <span id="badge-avg-radar" class="text-xs px-2 py-0.5 rounded-md bg-slate-800/90 text-teal-300 font-mono tabular-nums">3.8</span>
+        </button>
+
+        <button type="button" data-tab="propuesta" onclick="switchTab('propuesta')" class="nav-btn">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+            </svg>
+            <span>Propósito &amp; Valor</span>
+          </span>
+        </button>
+
+        <button type="button" data-tab="cv" onclick="switchTab('cv')" class="nav-btn">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>CV ATS &amp; LinkedIn</span>
+          </span>
+          <span id="badge-checklist-pct" class="text-xs px-2 py-0.5 rounded-md bg-slate-800/90 text-emerald-300 font-mono tabular-nums">70%</span>
+        </button>
+
+        <button type="button" data-tab="pitch" onclick="switchTab('pitch')" class="nav-btn">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Pitch 60s &amp; STAR</span>
+          </span>
+          <span class="text-xs px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300 font-mono tabular-nums">60s</span>
+        </button>
+
+        <button type="button" data-tab="metas" onclick="switchTab('metas')" class="nav-btn">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <span>Metas SMART &amp; 3 Años</span>
+          </span>
+        </button>
+
+        <button type="button" data-tab="recursos" onclick="switchTab('recursos')" class="nav-btn">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Recursos por Brecha</span>
+          </span>
+          <span id="badge-brechas-count" class="text-xs px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/35 font-mono tabular-nums">1</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer Actions -->
+      <div class="hidden lg:flex flex-col gap-2.5 p-4 border-t border-slate-800/70">
+        <button type="button" onclick="resetDemoData()" class="btn-secondary w-full !py-2 text-xs">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Restaurar Datos Demo
+        </button>
+        <p class="text-xs text-center text-slate-500">Empleabilidad · SENATI</p>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 min-w-0 flex flex-col">
+
+      <!-- TOP BAR -->
+      <header id="app-topbar" class="no-print sticky top-0 z-30 backdrop-blur-xl bg-slatebase-950/80 border-b border-slate-800/70 px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 id="header-module-title" class="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
+            Autodiagnóstico Radar y Matriz FODA
+          </h2>
+          <p id="header-module-subtitle" class="text-sm text-slate-400 mt-0.5">
+            Evalúa 16 competencias clave (escala 1–5) y analiza tu posicionamiento estratégico.
+          </p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span id="last-sync-label" class="hidden sm:inline-flex items-center gap-2 text-xs text-slate-400 bg-slatebase-900/90 border border-slate-800 px-3 py-1.5 rounded-lg">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            SQLite <code class="text-teal-400 font-mono">impulsatech.db</code>
+          </span>
+          <button type="button" onclick="resetDemoData()" class="lg:hidden btn-secondary !py-1.5 !px-3 text-xs">
+            Restaurar Demo
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTENT CONTAINER -->
+      <div class="p-5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-8 flex-1">
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 1: AUTODIAGNÓSTICO RADAR Y FODA                   -->
+        <!-- ========================================================= -->
+        <section id="tab-autodiagnostico" class="tab-section space-y-8">
+          <!-- KPIs de los 4 ejes -->
+          <div id="radar-kpi-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+
+          <!-- Radar + 16 Preguntas -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <!-- Columna Radar Sticky -->
+            <div class="xl:col-span-5 xl:sticky xl:top-24 surface-card rounded-2xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-display text-lg font-bold text-white">Radar de Competencias</h3>
+                  <p class="text-xs text-slate-400">Tiempo real · Umbral mínimo: 3.0</p>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs uppercase tracking-wider text-slate-400 block">Global</span>
+                  <span id="radar-global-score" class="font-display text-3xl font-bold text-teal-400 tabular-nums">3.81</span>
+                </div>
+              </div>
+
+              <div class="relative w-full aspect-square max-h-[360px] mx-auto">
+                <canvas id="competenciasRadarChart"></canvas>
+              </div>
+
+              <div id="radar-brecha-callout" class="mt-5 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-100 flex items-start justify-between gap-3">
+                <div>
+                  <p class="font-semibold text-amber-300">Brechas activas (&lt; 3.0)</p>
+                  <p id="radar-brecha-text" class="mt-0.5 text-amber-100/90">Se detectó brecha en Inglés Técnico (2.50).</p>
+                </div>
+                <button type="button" onclick="switchTab('recursos')" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-semibold transition inline-flex items-center gap-1">
+                  Recursos
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+
+              <button type="button" onclick="saveAutodiagnosticoYFoda()" class="btn-primary mt-5 w-full !py-3">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                Guardar Autodiagnóstico y FODA
+              </button>
+            </div>
+
+            <!-- Columna 16 Preguntas (4 por eje seleccionado) -->
+            <div class="xl:col-span-7 space-y-4">
+              <div id="axis-selector-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+              <div id="preguntas-container"></div>
+            </div>
+          </div>
+
+          <!-- Matriz FODA Personal -->
+          <div class="surface-card rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+              <div>
+                <h3 class="font-display text-lg font-bold text-white">Matriz FODA Personal</h3>
+                <p class="text-sm text-slate-400">Análisis interno y externo orientado a tu posicionamiento profesional.</p>
+              </div>
+              <button type="button" onclick="saveFodaOnly()" class="btn-primary text-xs sm:text-sm">
+                Guardar FODA
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-emerald-950/20 border border-emerald-700/35">
+                <label for="foda-fortalezas" class="flex items-center gap-2 text-sm font-semibold text-emerald-300 mb-2.5">
+                  <span class="w-6 h-6 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center font-mono text-xs">F</span>
+                  Fortalezas
+                </label>
+                <textarea id="foda-fortalezas" rows="5" class="field-input"></textarea>
+              </div>
+
+              <div class="p-4 rounded-xl bg-teal-950/20 border border-teal-700/35">
+                <label for="foda-oportunidades" class="flex items-center gap-2 text-sm font-semibold text-teal-300 mb-2.5">
+                  <span class="w-6 h-6 rounded-md bg-teal-500/15 border border-teal-500/30 text-teal-300 flex items-center justify-center font-mono text-xs">O</span>
+                  Oportunidades
+                </label>
+                <textarea id="foda-oportunidades" rows="5" class="field-input"></textarea>
+              </div>
+
+              <div class="p-4 rounded-xl bg-amber-950/20 border border-amber-700/35">
+                <label for="foda-debilidades" class="flex items-center gap-2 text-sm font-semibold text-amber-300 mb-2.5">
+                  <span class="w-6 h-6 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center font-mono text-xs">D</span>
+                  Debilidades
+                </label>
+                <textarea id="foda-debilidades" rows="5" class="field-input"></textarea>
+              </div>
+
+              <div class="p-4 rounded-xl bg-rose-950/20 border border-rose-700/35">
+                <label for="foda-amenazas" class="flex items-center gap-2 text-sm font-semibold text-rose-300 mb-2.5">
+                  <span class="w-6 h-6 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-300 flex items-center justify-center font-mono text-xs">A</span>
+                  Amenazas
+                </label>
+                <textarea id="foda-amenazas" rows="5" class="field-input"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 2: PROPÓSITO Y PROPUESTA DE VALOR                 -->
+        <!-- ========================================================= -->
+        <section id="tab-propuesta" class="tab-section hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <form id="form-propuesta" onsubmit="savePropuestaValor(event)" class="lg:col-span-7 surface-card rounded-2xl p-5 sm:p-6 space-y-5">
+              <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+                <div>
+                  <h3 class="font-display text-lg font-bold text-white">Definición de Marca Profesional</h3>
+                  <p class="text-sm text-slate-400">Articula por qué un equipo técnico debe elegir tu perfil.</p>
+                </div>
+                <button type="submit" class="btn-primary text-xs sm:text-sm">
+                  Guardar Propuesta
+                </button>
+              </div>
+
+              <div>
+                <label for="pv-proposito" class="field-label !text-teal-400">Propósito Profesional a 3 Años</label>
+                <textarea id="pv-proposito" rows="3" oninput="renderPropuestaPreview()" required class="field-input"></textarea>
+              </div>
+
+              <div class="space-y-3">
+                <span class="field-label !text-teal-400">3 Ventajas Competitivas Diferenciadoras</span>
+                <div class="flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-lg bg-teal-500/15 border border-teal-500/30 text-teal-300 text-xs font-mono font-bold flex items-center justify-center shrink-0">1</span>
+                  <input id="pv-ventaja-1" type="text" oninput="renderPropuestaPreview()" required class="field-input" />
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-lg bg-teal-500/15 border border-teal-500/30 text-teal-300 text-xs font-mono font-bold flex items-center justify-center shrink-0">2</span>
+                  <input id="pv-ventaja-2" type="text" oninput="renderPropuestaPreview()" required class="field-input" />
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-lg bg-teal-500/15 border border-teal-500/30 text-teal-300 text-xs font-mono font-bold flex items-center justify-center shrink-0">3</span>
+                  <input id="pv-ventaja-3" type="text" oninput="renderPropuestaPreview()" required class="field-input" />
+                </div>
+              </div>
+
+              <div>
+                <label for="pv-publico" class="field-label !text-teal-400">Público Objetivo</label>
+                <textarea id="pv-publico" rows="2" oninput="renderPropuestaPreview()" required class="field-input"></textarea>
+              </div>
+
+              <div>
+                <label for="pv-resumen" class="field-label !text-teal-400">Resumen Ejecutivo / Propuesta de Valor</label>
+                <textarea id="pv-resumen" rows="4" oninput="renderPropuestaPreview()" required class="field-input"></textarea>
+              </div>
+            </form>
+
+            <!-- Lienzo Ejecutivo en Vivo -->
+            <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+              <div class="surface-card rounded-2xl !border-teal-500/30 p-6 space-y-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">
+                    Canvas de Marca Personal
+                  </span>
+                  <span class="text-xs text-slate-400 font-mono">TECNO SUR S.A.</span>
+                </div>
+
+                <div>
+                  <h4 class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Declaración Central</h4>
+                  <p id="preview-pv-resumen" class="mt-2 text-base font-medium text-white leading-relaxed"></p>
+                </div>
+
+                <div class="surface-inset p-4 rounded-xl">
+                  <h4 class="text-xs uppercase tracking-wider text-teal-400 font-semibold">Propósito Norte (3 Años)</h4>
+                  <p id="preview-pv-proposito" class="mt-1.5 text-sm text-slate-300 leading-relaxed"></p>
+                </div>
+
+                <div>
+                  <h4 class="text-xs uppercase tracking-wider text-teal-400 font-semibold mb-2.5">Pilares Diferenciadores</h4>
+                  <ul id="preview-pv-ventajas" class="space-y-2.5"></ul>
+                </div>
+
+                <div class="pt-3 border-t border-slate-800/80">
+                  <h4 class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Audiencia Clave</h4>
+                  <p id="preview-pv-publico" class="mt-1 text-sm text-slate-300 leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 3: CV ATS Y CHECKLIST LINKEDIN/GITHUB             -->
+        <!-- ========================================================= -->
+        <section id="tab-cv" class="tab-section hidden space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+            <!-- Editor CV + Checklist (Panel con pestañas para evitar scroll excesivo) -->
+            <div class="no-print xl:col-span-5 space-y-4">
+              <div class="segmented-bar w-full grid grid-cols-2">
+                <button type="button" id="cv-pane-btn-editor" onclick="switchCvLeftPane('editor')" class="segmented-btn is-active">
+                  Editor CV ATS
+                </button>
+                <button type="button" id="cv-pane-btn-checklist" onclick="switchCvLeftPane('checklist')" class="segmented-btn">
+                  Checklist Digital (<span id="checklist-tab-pct">70%</span>)
+                </button>
+              </div>
+
+              <!-- Checklist Interactivo -->
+              <div id="cv-pane-checklist" class="hidden surface-card rounded-2xl p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div>
+                    <h3 class="font-display text-base font-bold text-white">Checklist Marca Digital</h3>
+                    <p class="text-xs text-slate-400">Auditoría rápida de LinkedIn y GitHub.</p>
+                  </div>
+                  <span id="checklist-score-label" class="font-display text-2xl font-bold text-emerald-400 tabular-nums">70%</span>
+                </div>
+
+                <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden mb-4">
+                  <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-teal-600 to-emerald-400 transition-all duration-300" style="width: 70%"></div>
+                </div>
+
+                <div id="checklist-items-container" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+              </div>
+
+              <!-- Formulario Datos CV ATS con acordeones -->
+              <form id="form-cv" onsubmit="saveCvPerfil(event)" class="surface-card rounded-2xl p-5 sm:p-6 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3.5">
+                  <h3 class="font-display text-base font-bold text-white">Contenido del CV</h3>
+                  <button type="submit" class="btn-primary !py-2 !px-3.5 text-xs">
+                    Guardar CV
+                  </button>
+                </div>
+
+                <details class="cv-accordion" open>
+                  <summary>
+                    <span>Datos personales y enlaces</span>
+                    <svg class="chevron w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                  </summary>
+                  <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="sm:col-span-2">
+                      <label class="field-label">Nombre Completo</label>
+                      <input id="cv-nombre" type="text" oninput="renderCvPreview()" class="field-input" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="field-label">Titular Profesional (Keywords ATS)</label>
+                      <input id="cv-titulo" type="text" oninput="renderCvPreview()" class="field-input" />
+                    </div>
+                    <div>
+                      <label class="field-label">Correo Electrónico</label>
+                      <input id="cv-email" type="email" oninput="renderCvPreview()" class="field-input" />
+                    </div>
+                    <div>
+                      <label class="field-label">Teléfono</label>
+                      <input id="cv-telefono" type="text" oninput="renderCvPreview()" class="field-input" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="field-label">Ubicación / Disponibilidad</label>
+                      <input id="cv-ubicacion" type="text" oninput="renderCvPreview()" class="field-input" />
+                    </div>
+                    <div>
+                      <label class="field-label">LinkedIn</label>
+                      <input id="cv-linkedin" type="text" oninput="renderCvPreview()" class="field-input" />
+                    </div>
+                    <div>
+                      <label class="field-label">GitHub</label>
+                      <input id="cv-github" type="text" oninput="renderCvPreview()" class="field-input" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="field-label">Portafolio Web</label>
+                      <input id="cv-portafolio" type="text" oninput="renderCvPreview()" class="field-input" />
+                    </div>
+                  </div>
+                </details>
+
+                <details class="cv-accordion">
+                  <summary>
+                    <span>Perfil ATS y habilidades técnicas</span>
+                    <svg class="chevron w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                  </summary>
+                  <div class="p-4 space-y-3.5">
+                    <div>
+                      <label class="field-label">Perfil Profesional ATS</label>
+                      <textarea id="cv-perfil-ats" rows="4" oninput="renderCvPreview()" class="field-input"></textarea>
+                    </div>
+                    <div>
+                      <label class="field-label">Habilidades Técnicas</label>
+                      <textarea id="cv-habilidades" rows="3" oninput="renderCvPreview()" class="field-input"></textarea>
+                    </div>
+                  </div>
+                </details>
+
+                <details class="cv-accordion">
+                  <summary>
+                    <span>Experiencia y proyectos destacados</span>
+                    <svg class="chevron w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                  </summary>
+                  <div class="p-4 space-y-3.5">
+                    <div>
+                      <label class="field-label">Experiencia y Logros Cuantificables</label>
+                      <textarea id="cv-experiencia" rows="5" oninput="renderCvPreview()" class="field-input"></textarea>
+                    </div>
+                    <div>
+                      <label class="field-label">Proyectos Destacados</label>
+                      <textarea id="cv-proyectos" rows="4" oninput="renderCvPreview()" class="field-input"></textarea>
+                    </div>
+                  </div>
+                </details>
+
+                <details class="cv-accordion">
+                  <summary>
+                    <span>Educación, certificaciones e idiomas</span>
+                    <svg class="chevron w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                  </summary>
+                  <div class="p-4 space-y-3.5">
+                    <div>
+                      <label class="field-label">Educación</label>
+                      <textarea id="cv-educacion" rows="2" oninput="renderCvPreview()" class="field-input"></textarea>
+                    </div>
+                    <div>
+                      <label class="field-label">Certificaciones</label>
+                      <textarea id="cv-certificaciones" rows="3" oninput="renderCvPreview()" class="field-input"></textarea>
+                    </div>
+                    <div>
+                      <label class="field-label">Idiomas</label>
+                      <input id="cv-idiomas" type="text" oninput="renderCvPreview()" class="field-input" />
+                    </div>
+                  </div>
+                </details>
+              </form>
+            </div>
+
+            <!-- Vista Previa Limpia CV ATS (Imprimible A4) -->
+            <div id="cv-preview-wrapper" class="xl:col-span-7 xl:sticky xl:top-24 space-y-3">
+              <div class="no-print surface-card flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span class="text-sm font-medium text-slate-200">Vista Previa ATS (1 columna · A4)</span>
+                </div>
+                <button type="button" onclick="exportCvPdf()" class="btn-primary !py-2 !px-4 text-xs sm:text-sm">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  Exportar PDF
+                </button>
+              </div>
+
+              <!-- Hoja Blanca ATS -->
+              <article id="cv-ats-document" class="bg-white text-slate-900 rounded-xl shadow-2xl p-7 sm:p-10 space-y-4 border border-slate-200">
+                <header class="border-b-2 border-slate-900 pb-3.5">
+                  <h1 id="ats-nombre" class="font-display text-2xl font-bold tracking-tight text-slate-950 uppercase"></h1>
+                  <p id="ats-titulo" class="text-sm font-semibold text-teal-800 mt-1"></p>
+                  <p id="ats-contacto" class="text-xs text-slate-700 mt-2 leading-relaxed"></p>
+                  <p id="ats-links" class="text-xs text-slate-700 font-medium mt-0.5"></p>
+                </header>
+
+                <section>
+                  <h2 class="text-xs font-bold uppercase tracking-wider text-slate-950 border-b border-slate-300 pb-1 mb-1.5">
+                    Perfil Profesional
+                  </h2>
+                  <p id="ats-perfil" class="text-[13px] text-slate-800 leading-relaxed whitespace-pre-line"></p>
+                </section>
+
+                <section>
+                  <h2 class="text-xs font-bold uppercase tracking-wider text-slate-950 border-b border-slate-300 pb-1 mb-1.5">
+                    Habilidades Técnicas
+                  </h2>
+                  <p id="ats-habilidades" class="text-[13px] text-slate-800 leading-relaxed whitespace-pre-line"></p>
+                </section>
+
+                <section>
+                  <h2 class="text-xs font-bold uppercase tracking-wider text-slate-950 border-b border-slate-300 pb-1 mb-1.5">
+                    Experiencia Práctica
+                  </h2>
+                  <div id="ats-experiencia" class="text-[13px] text-slate-800 leading-relaxed whitespace-pre-line"></div>
+                </section>
+
+                <section>
+                  <h2 class="text-xs font-bold uppercase tracking-wider text-slate-950 border-b border-slate-300 pb-1 mb-1.5">
+                    Proyectos Destacados
+                  </h2>
+                  <div id="ats-proyectos" class="text-[13px] text-slate-800 leading-relaxed whitespace-pre-line"></div>
+                </section>
+
+                <section>
+                  <h2 class="text-xs font-bold uppercase tracking-wider text-slate-950 border-b border-slate-300 pb-1 mb-1.5">
+                    Formación Académica
+                  </h2>
+                  <div id="ats-educacion" class="text-[13px] text-slate-800 leading-relaxed whitespace-pre-line"></div>
+                </section>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                  <section>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-950 border-b border-slate-300 pb-1 mb-1.5">
+                      Certificaciones
+                    </h2>
+                    <div id="ats-certificaciones" class="text-xs text-slate-800 leading-relaxed whitespace-pre-line"></div>
+                  </section>
+                  <section>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-950 border-b border-slate-300 pb-1 mb-1.5">
+                      Idiomas
+                    </h2>
+                    <p id="ats-idiomas" class="text-xs text-slate-800 leading-relaxed"></p>
+                  </section>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 4: ELEVATOR PITCH (60s) Y SIMULADOR STAR          -->
+        <!-- ========================================================= -->
+        <section id="tab-pitch" class="tab-section hidden space-y-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Cronómetro Interactivo 60s -->
+            <div id="pitch-timer-card" class="lg:col-span-5 surface-card rounded-2xl !border-emerald-500/40 p-6 transition-colors duration-300">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Cronómetro Pitch</span>
+                <span id="timer-status-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                  Listo · Meta 60 s
+                </span>
+              </div>
+
+              <div class="text-center py-6">
+                <div id="timer-display" class="text-6xl sm:text-7xl font-bold font-mono tabular-nums tracking-tight text-emerald-400 transition-colors">
+                  00:00
+                </div>
+                <p id="timer-helper-msg" class="text-xs text-slate-400 mt-3">
+                  0–44s Ritmo ideal · 45–60s Cierre · &gt;60s Excedido
+                </p>
+              </div>
+
+              <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden mb-5">
+                <div id="timer-progress-bar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 0%"></div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" id="btn-timer-start" onclick="startPitchTimer()" class="btn-primary !py-2.5 text-xs sm:text-sm">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                  Iniciar
+                </button>
+                <button type="button" id="btn-timer-pause" onclick="pausePitchTimer()" class="btn-secondary !py-2.5 text-xs sm:text-sm">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z" /></svg>
+                  Pausar
+                </button>
+                <button type="button" onclick="resetPitchTimer()" class="btn-secondary !py-2.5 text-xs sm:text-sm">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  Reiniciar
+                </button>
+              </div>
+            </div>
+
+            <!-- Editor de Guion Pitch -->
+            <div class="lg:col-span-7 surface-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-display text-lg font-bold text-white">Guion de Elevator Pitch</h3>
+                  <p class="text-sm text-slate-400">Discurso claro de 60 segundos orientado a impacto.</p>
+                </div>
+                <button type="button" onclick="savePitchStar()" class="btn-primary text-xs sm:text-sm">
+                  Guardar Pitch y STAR
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="field-label">Empresa Objetivo</label>
+                  <input id="pitch-empresa" type="text" class="field-input" />
+                </div>
+                <div>
+                  <label class="field-label">Rol al que Postulas</label>
+                  <input id="pitch-rol" type="text" class="field-input" />
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="pitch-guion" class="field-label !mb-0 !text-teal-400">Guion Editable</label>
+                  <span id="pitch-metrics" class="text-xs font-mono tabular-nums text-slate-400">0 palabras · ~0 s estimados</span>
+                </div>
+                <textarea id="pitch-guion" rows="6" oninput="updatePitchMetrics()" class="field-input !text-base leading-relaxed"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simulador STAR -->
+          <div class="surface-card rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
+              <div>
+                <h3 class="font-display text-lg font-bold text-white">Simulador de Entrevista · Metodología STAR</h3>
+                <p class="text-sm text-slate-400">Prepara respuestas estructuradas con evidencia y resultados medibles.</p>
+              </div>
+              <button type="button" onclick="savePitchStar()" class="btn-primary text-xs sm:text-sm">
+                Guardar Respuestas STAR
+              </button>
+            </div>
+
+            <div id="star-selector-tabs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            <div id="star-active-editor" class="space-y-4 pt-2"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 5: METAS SMART Y PLAN DE CARRERA A 3 AÑOS         -->
+        <!-- ========================================================= -->
+        <section id="tab-metas" class="tab-section hidden space-y-8">
+
+          <!-- Gestor de Metas SMART -->
+          <div class="surface-card rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 class="font-display text-lg font-bold text-white">Metas Profesionales SMART</h3>
+                <p class="text-sm text-slate-400">Objetivos específicos, medibles, alcanzables, relevantes y con plazo.</p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="toggleNuevaMetaModal()" class="btn-secondary text-xs sm:text-sm">
+                  <svg class="w-4 h-4 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                  Nueva Meta
+                </button>
+                <button type="button" onclick="saveMetasSmartBulk()" class="btn-primary text-xs sm:text-sm">
+                  Guardar Metas
+                </button>
+              </div>
+            </div>
+
+            <!-- Barra Global -->
+            <div class="surface-inset p-4 rounded-xl">
+              <div class="flex items-center justify-between text-sm mb-2">
+                <span class="font-medium text-slate-300">Avance Promedio del Portafolio SMART</span>
+                <span id="smart-global-pct" class="font-mono tabular-nums font-bold text-teal-400 text-base">56%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                <div id="smart-global-bar" class="h-full bg-gradient-to-r from-teal-600 to-emerald-400 transition-all duration-300" style="width: 56%"></div>
+              </div>
+            </div>
+
+            <!-- Formulario colapsable para crear nueva meta SMART -->
+            <form id="new-meta-form" onsubmit="createNewMetaSmart(event)" class="hidden surface-inset !border-teal-500/35 p-5 rounded-xl space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h4 class="font-display text-sm font-bold text-teal-300">Nueva Meta SMART</h4>
+                <button type="button" onclick="toggleNuevaMetaModal()" class="text-xs text-slate-400 hover:text-white inline-flex items-center gap-1">
+                  Cancelar
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <input id="nm-titulo" type="text" required placeholder="Título de la meta" class="md:col-span-2 field-input" />
+                <select id="nm-prioridad" class="field-input">
+                  <option value="Alta">Prioridad Alta</option>
+                  <option value="Media">Prioridad Media</option>
+                  <option value="Baja">Prioridad Baja</option>
+                </select>
+                <input id="nm-especifico" type="text" required placeholder="S · Específico: ¿Qué lograrás exactamente?" class="md:col-span-3 field-input" />
+                <input id="nm-medible" type="text" required placeholder="M · Medible: ¿Qué indicador lo demuestra?" class="md:col-span-2 field-input" />
+                <input id="nm-tiempo" type="text" required placeholder="T · Plazo (ej. 4 meses)" class="field-input" />
+                <input id="nm-alcanzable" type="text" required placeholder="A · Alcanzable: Plan o hábito semanal" class="md:col-span-2 field-input" />
+                <input id="nm-relevante" type="text" required placeholder="R · Relevante: Impacto profesional" class="field-input" />
+              </div>
+              <div class="flex justify-end">
+                <button type="submit" class="btn-primary text-xs">
+                  Crear Meta
+                </button>
+              </div>
+            </form>
+
+            <!-- Tarjetas de Metas SMART -->
+            <div id="metas-smart-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- Línea de Tiempo a 3 Años -->
+          <div class="surface-card rounded-2xl p-5 sm:p-6 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
+              <div>
+                <h3 class="font-display text-lg font-bold text-white">Plan de Carrera a 3 Años</h3>
+                <p class="text-sm text-slate-400">Hoja de ruta evolutiva con estrategias de Upskilling y Reskilling.</p>
+              </div>
+              <button type="button" onclick="savePlanCarrera()" class="btn-primary text-xs sm:text-sm">
+                Guardar Plan a 3 Años
+              </button>
+            </div>
+
+            <div id="plan-year-tabs" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+            <div id="timeline-3-anios-container"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 6: RECURSOS RECOMENDADOS POR BRECHA (< 3.0)       -->
+        <!-- ========================================================= -->
+        <section id="tab-recursos" class="tab-section hidden space-y-6">
+
+          <!-- Banner Diagnóstico Automático -->
+          <div id="brechas-summary-banner" class="surface-card rounded-2xl p-5 sm:p-6"></div>
+
+          <!-- Controles de Filtrado -->
+          <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="filter-mode-brechas" onclick="setResourceViewMode('brechas')" class="btn-primary !py-2 !px-3.5 text-xs">
+                Solo Brechas (&lt; 3.0)
+              </button>
+              <button type="button" id="filter-mode-todos" onclick="setResourceViewMode('todos')" class="btn-secondary !py-2 !px-3.5 text-xs">
+                Catálogo Completo
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+              <select id="filter-categoria" onchange="renderRecursosCards()" class="field-input !w-auto !py-2 text-xs">
+                <option value="TODAS">Todos los Ejes</option>
+                <option value="Competencias Técnicas">Competencias Técnicas</option>
+                <option value="Habilidades Blandas">Habilidades Blandas</option>
+                <option value="Inglés Técnico">Inglés Técnico</option>
+                <option value="Valores">Valores</option>
+              </select>
+
+              <select id="filter-tipo" onchange="renderRecursosCards()" class="field-input !w-auto !py-2 text-xs">
+                <option value="TODOS">Upskilling + Reskilling</option>
+                <option value="Upskilling">Solo Upskilling</option>
+                <option value="Reskilling">Solo Reskilling</option>
+              </select>
+
+              <input id="filter-search" type="search" oninput="renderRecursosCards()" placeholder="Buscar recurso..." class="field-input flex-1 sm:!w-52 !py-2 text-xs" />
+            </div>
+          </div>
+
+          <!-- Grid de Tarjetas de Recursos -->
+          <div id="recursos-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Local SQLite database (auto-created on startup)
+impulsatech.db
+*.db-journal
+*.db-wal
+
+# Editors & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
